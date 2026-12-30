@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>OpenID Federation object_member Metadata Policy Operator 1.0 - draft 00</title>
+<meta content="Eduardo Dani Perottoni" name="author">
+<meta content="Frederico Schardong" name="author">
+<meta content="
+       This specification defines  object_member , an additional OpenID Federation
+metadata policy operator for JSON object-valued metadata parameters. The
+operator uses JSON Pointers to select object members and applies standard
+metadata policy operators to their values. 
+    " name="description">
+<meta content="xml2rfc 3.16.0" name="generator">
+<meta content="openid" name="keyword">
+<meta content="federation" name="keyword">
+<meta content="metadata policy" name="keyword">
+<meta content="JSON Pointer" name="keyword">
+<meta content="openid-federation-object-member-operator-1_0" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.16.0
+    Python 3.10.2
+    appdirs 1.4.4
+    ConfigArgParse 1.5.3
+    google-i18n-address 2.5.2
+    html5lib 1.1
+    intervaltree 3.1.0
+    Jinja2 3.1.2
+    lxml 4.9.2
+    MarkupSafe 2.1.2
+    pycountry 22.3.5
+    PyYAML 6.0
+    requests 2.28.2
+    setuptools 57.5.0
+    six 1.16.0
+    wcwidth 0.2.6
+-->
+<link href="./openid-federation-object-member-operator-1_0.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">/*
+
+  NOTE: Changes at the bottom of this file overrides some earlier settings.
+
+  Once the style has stabilized and has been adopted as an official RFC style,
+  this can be consolidated so that style settings occur only in one place, but
+  for now the contents of this file consists first of the initial CSS work as
+  provided to the RFC Formatter (xml2rfc) work, followed by itemized and
+  commented changes found necessary during the development of the v3
+  formatters.
+
+*/
+
+/* fonts */
+@import url('https://fonts.googleapis.com/css?family=Noto+Sans'); /* Sans-serif */
+@import url('https://fonts.googleapis.com/css?family=Noto+Serif'); /* Serif (print) */
+@import url('https://fonts.googleapis.com/css?family=Roboto+Mono'); /* Monospace */
+
+:root {
+  --font-sans: 'Noto Sans', Arial, Helvetica, sans-serif;
+  --font-serif: 'Noto Serif', 'Times', 'Times New Roman', serif;
+  --font-mono: 'Roboto Mono', Courier, 'Courier New', monospace;
+}
+
+@viewport {
+  zoom: 1.0;
+  width: extend-to-zoom;
+}
+@-ms-viewport {
+  width: extend-to-zoom;
+  zoom: 1.0;
+}
+/* general and mobile first */
+html {
+}
+body {
+  max-width: 90%;
+  margin: 1.5em auto;
+  color: #222;
+  background-color: #fff;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  scroll-behavior: smooth;
+}
+.ears {
+  display: none;
+}
+
+/* headings */
+#title, h1, h2, h3, h4, h5, h6 {
+  margin: 1em 0 0.5em;
+  font-weight: bold;
+  line-height: 1.3;
+}
+#title {
+  clear: both;
+  border-bottom: 1px solid #ddd;
+  margin: 0 0 0.5em 0;
+  padding: 1em 0 0.5em;
+}
+.author {
+  padding-bottom: 4px;
+}
+h1 {
+  font-size: 26px;
+  margin: 1em 0;
+}
+h2 {
+  font-size: 22px;
+  margin-top: -20px;  /* provide offset for in-page anchors */
+  padding-top: 33px;
+}
+h3 {
+  font-size: 18px;
+  margin-top: -36px;  /* provide offset for in-page anchors */
+  padding-top: 42px;
+}
+h4 {
+  font-size: 16px;
+  margin-top: -36px;  /* provide offset for in-page anchors */
+  padding-top: 42px;
+}
+h5, h6 {
+  font-size: 14px;
+}
+#n-copyright-notice {
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 1em;
+  margin-bottom: 1em;
+}
+/* general structure */
+p {
+  padding: 0;
+  margin: 0 0 1em 0;
+  text-align: left;
+}
+div, span {
+  position: relative;
+}
+div {
+  margin: 0;
+}
+.alignRight.art-text {
+  background-color: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 3px;
+  padding: 1em 1em 0;
+  margin-bottom: 1.5em;
+}
+.alignRight.art-text pre {
+  padding: 0;
+}
+.alignRight {
+  margin: 1em 0;
+}
+.alignRight > *:first-child {
+  border: none;
+  margin: 0;
+  float: right;
+  clear: both;
+}
+.alignRight > *:nth-child(2) {
+  clear: both;
+  display: block;
+  border: none;
+}
+svg {
+  display: block;
+}
+svg[font-family~="serif" i], svg [font-family~="serif" i] {
+  font-family: var(--font-serif);
+}
+svg[font-family~="sans-serif" i], svg [font-family~="sans-serif" i] {
+  font-family: var(--font-sans);
+}
+svg[font-family~="monospace" i], svg [font-family~="monospace" i] {
+  font-family: var(--font-mono);
+}
+.alignCenter.art-text {
+  background-color: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 3px;
+  padding: 1em 1em 0;
+  margin-bottom: 1.5em;
+}
+.alignCenter.art-text pre {
+  padding: 0;
+}
+.alignCenter {
+  margin: 1em 0;
+}
+.alignCenter > *:first-child {
+  display: table;
+  border: none;
+  margin: 0 auto;
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 1em 2em;
+}
+ol ol, ul ul, ol ul, ul ol {
+  margin-left: 1em;
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+.ulCompact li {
+  margin: 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+}
+ul.empty li, .ulEmpty li {
+  margin-top: 0.5em;
+}
+ul.ulBare, li.ulBare {
+  margin-left: 0em !important;
+}
+ul.compact, .ulCompact,
+ol.compact, .olCompact {
+  line-height: 100%;
+  margin: 0 0 0 2em;
+}
+
+/* definition lists */
+dl {
+}
+dl > dt {
+  float: left;
+  margin-right: 1em;
+}
+/* 
+dl.nohang > dt {
+  float: none;
+}
+*/
+dl > dd {
+  margin-bottom: .8em;
+  min-height: 1.3em;
+}
+dl.compact > dd, .dlCompact > dd {
+  margin-bottom: 0em;
+}
+dl > dd > dl {
+  margin-top: 0.5em;
+  margin-bottom: 0em;
+}
+
+/* links */
+a {
+  text-decoration: none;
+}
+a[href] {
+  color: #22e; /* Arlen: WCAG 2019 */
+}
+a[href]:hover {
+  background-color: #f2f2f2;
+}
+figcaption a[href],
+a[href].selfRef {
+  color: #222;
+}
+/* XXX probably not this:
+a.selfRef:hover {
+  background-color: transparent;
+  cursor: default;
+} */
+
+/* Figures */
+tt, code, pre {
+  background-color: #f9f9f9;
+  font-family: var(--font-mono);
+}
+pre {
+  border: 1px solid #eee;
+  margin: 0;
+  padding: 1em;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0;
+}
+figure blockquote {
+  margin: 0.8em 0.4em 0.4em;
+}
+figcaption {
+  font-style: italic;
+  margin: 0 0 1em 0;
+}
+@media screen {
+  pre {
+    overflow-x: auto;
+    max-width: 100%;
+    max-width: calc(100% - 22px);
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 1.2em 2em;
+}
+blockquote {
+  background-color: #f9f9f9;
+  color: #111; /* Arlen: WCAG 2019 */
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  margin: 1em 0;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  border: 1px solid #eee;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5em 0.75em;
+}
+th {
+  text-align: left;
+  background-color: #e9e9e9;
+}
+tr:nth-child(2n+1) > td {
+  background-color: #f5f5f5;
+}
+table caption {
+  font-style: italic;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+table p {
+  /* XXX to avoid bottom margin on table row signifiers. If paragraphs should
+     be allowed within tables more generally, it would be far better to select on a class. */
+  margin: 0;
+}
+
+/* pilcrow */
+a.pilcrow {
+  color: #666; /* Arlen: AHDJ 2019 */
+  text-decoration: none;
+  visibility: hidden;
+  user-select: none;
+  -ms-user-select: none;
+  -o-user-select:none;
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media screen {
+  aside:hover > a.pilcrow,
+  p:hover > a.pilcrow,
+  blockquote:hover > a.pilcrow,
+  div:hover > a.pilcrow,
+  li:hover > a.pilcrow,
+  pre:hover > a.pilcrow {
+    visibility: visible;
+  }
+  a.pilcrow:hover {
+    background-color: transparent;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid #eee;
+}
+.bcp14 {
+  font-variant: small-caps;
+}
+
+.role {
+  font-variant: all-small-caps;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: 0.9em;
+}
+#identifiers dt {
+  width: 3em;
+  clear: left;
+}
+#identifiers dd {
+  float: left;
+  margin-bottom: 0;
+}
+/* Fix PDF info block run off issue */
+@media print {
+  #identifiers dd {
+    float: none;
+  }
+}
+#identifiers .authors .author {
+  display: inline-block;
+  margin-right: 1.5em;
+}
+#identifiers .authors .org {
+  font-style: italic;
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #666; /* Arlen: WCAG 2019 */
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+}
+.docInfo .prepared {
+  float: left;
+}
+.docInfo .prepared {
+  float: right;
+}
+
+/* table of contents */
+#toc  {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+}
+nav.toc ul {
+  margin: 0 0.5em 0 0;
+  padding: 0;
+  list-style: none;
+}
+nav.toc li {
+  line-height: 1.3em;
+  margin: 0.75em 0;
+  padding-left: 1.2em;
+  text-indent: -1.2em;
+}
+/* references */
+.references dt {
+  text-align: right;
+  font-weight: bold;
+  min-width: 7em;
+}
+.references dd {
+  margin-left: 8em;
+  overflow: auto;
+}
+
+.refInstance {
+  margin-bottom: 1.25em;
+}
+
+.references .ascii {
+  margin-bottom: 0.25em;
+}
+
+/* index */
+.index ul {
+  margin: 0 0 0 1em;
+  padding: 0;
+  list-style: none;
+}
+.index ul ul {
+  margin: 0;
+}
+.index li {
+  margin: 0;
+  text-indent: -2em;
+  padding-left: 2em;
+  padding-bottom: 5px;
+}
+.indexIndex {
+  margin: 0.5em 0 1em;
+}
+.index a {
+  font-weight: 700;
+}
+/* make the index two-column on all but the smallest screens */
+@media (min-width: 600px) {
+  .index ul {
+    -moz-column-count: 2;
+    -moz-column-gap: 20px;
+  }
+  .index ul ul {
+    -moz-column-count: 1;
+    -moz-column-gap: 0;
+  }
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  margin: 1em 0;
+}
+
+address.vcard .nameRole {
+  font-weight: 700;
+  margin-left: 0;
+}
+address.vcard .label {
+  font-family: var(--font-sans);
+  margin: 0.5em 0;
+}
+address.vcard .type {
+  display: none;
+}
+.alternative-contact {
+  margin: 1.5em 0 1em;
+}
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+
+/* temporary notes */
+.rfcEditorRemove::before {
+  position: absolute;
+  top: 0.2em;
+  right: 0.2em;
+  padding: 0.2em;
+  content: "The RFC Editor will remove this note";
+  color: #9e2a00; /* Arlen: WCAG 2019 */
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+}
+.rfcEditorRemove {
+  position: relative;
+  padding-top: 1.8em;
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+  border-radius: 3px;
+}
+.cref {
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+/* alternative layout for smaller screens */
+@media screen and (max-width: 1023px) {
+  body {
+    padding-top: 2em;
+  }
+  #title {
+    padding: 1em 0;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  h2 {
+    font-size: 20px;
+    margin-top: -18px;  /* provide offset for in-page anchors */
+    padding-top: 38px;
+  }
+  #identifiers dd {
+    max-width: 60%;
+  }
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 0;
+    margin: 0;
+    background-color: inherit;
+    border-bottom: 1px solid #ccc;
+  }
+  #toc h2 {
+    margin: -1px 0 0 0;
+    padding: 4px 0 4px 6px;
+    padding-right: 1em;
+    min-width: 190px;
+    font-size: 1.1em;
+    text-align: right;
+    background-color: #444;
+    color: white;
+    cursor: pointer;
+  }
+  #toc h2::before { /* css hamburger */
+    float: right;
+    position: relative;
+    width: 1em;
+    height: 1px;
+    left: -164px;
+    margin: 6px 0 0 0;
+    background: white none repeat scroll 0 0;
+    box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+    content: "";
+  }
+  #toc nav {
+    display: none;
+    padding: 0.5em 1em 1em;
+    overflow: auto;
+    height: calc(100vh - 48px);
+    border-left: 1px solid #ddd;
+  }
+}
+
+/* alternative layout for wide screens */
+@media screen and (min-width: 1024px) {
+  body {
+    max-width: 724px;
+    margin: 42px auto;
+    padding-left: 1.5em;
+    padding-right: 29em;
+  }
+  #toc {
+    position: fixed;
+    top: 42px;
+    right: 42px;
+    width: 25%;
+    margin: 0;
+    padding: 0 1em;
+    z-index: 1;
+  }
+  #toc h2 {
+    border-top: none;
+    border-bottom: 1px solid #ddd;
+    font-size: 1em;
+    font-weight: normal;
+    margin: 0;
+    padding: 0.25em 1em 1em 0;
+  }
+  #toc nav {
+    display: block;
+    height: calc(90vh - 84px);
+    bottom: 0;
+    padding: 0.5em 0 0;
+    overflow: auto;
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc, #n-introduction {
+    page-break-before: always;
+  }
+  #toc {
+    border-top: none;
+    padding-top: 0;
+  }
+  figure, pre {
+    page-break-inside: avoid;
+  }
+  figure {
+    overflow: scroll;
+  }
+  .breakable pre {
+    break-inside: auto;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  h2+*, h3+*, h4+*, h5+*, h6+* {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+/* This is commented out here, as the string-set: doesn't
+   pass W3C validation currently */
+/*
+.ears thead .left {
+  string-set: ears-top-left content();
+}
+
+.ears thead .center {
+  string-set: ears-top-center content();
+}
+
+.ears thead .right {
+  string-set: ears-top-right content();
+}
+
+.ears tfoot .left {
+  string-set: ears-bottom-left content();
+}
+
+.ears tfoot .center {
+  string-set: ears-bottom-center content();
+}
+
+.ears tfoot .right {
+  string-set: ears-bottom-right content();
+}
+*/
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+  /* The following is commented out here, but set appropriately by in code, as
+     the content depends on the document */
+  /*
+  @top-left {
+    content: 'Internet-Draft';
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-left {
+    content: string(ears-top-left);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-center {
+    content: string(ears-top-center);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-right {
+    content: string(ears-top-right);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @bottom-left {
+    content: string(ears-bottom-left);
+    vertical-align: top;
+    border-top: solid 1px #ccc;
+  }
+  @bottom-center {
+    content: string(ears-bottom-center);
+    vertical-align: top;
+    border-top: solid 1px #ccc;
+  }
+  @bottom-right {
+      content: '[Page ' counter(page) ']';
+      vertical-align: top;
+      border-top: solid 1px #ccc;
+  }
+  */
+
+}
+
+/* Changes introduced to fix issues found during implementation */
+/* Make sure links are clickable even if overlapped by following H* */
+a {
+  z-index: 2;
+}
+/* Separate body from document info even without intervening H1 */
+section {
+  clear: both;
+}
+
+
+/* Top align author divs, to avoid names without organization dropping level with org names */
+.author {
+  vertical-align: top;
+}
+
+/* Leave room in document info to show Internet-Draft on one line */
+#identifiers dt {
+  width: 8em;
+}
+
+/* Don't waste quite as much whitespace between label and value in doc info */
+#identifiers dd {
+  margin-left: 1em;
+}
+
+/* Give floating toc a background color (needed when it's a div inside section */
+#toc {
+  background-color: white;
+}
+
+/* Make the collapsed ToC header render white on gray also when it's a link */
+@media screen and (max-width: 1023px) {
+  #toc h2 a,
+  #toc h2 a:link,
+  #toc h2 a:focus,
+  #toc h2 a:hover,
+  #toc a.toplink,
+  #toc a.toplink:hover {
+    color: white;
+    background-color: #444;
+    text-decoration: none;
+  }
+}
+
+/* Give the bottom of the ToC some whitespace */
+@media screen and (min-width: 1024px) {
+  #toc {
+    padding: 0 0 1em 1em;
+  }
+}
+
+/* Style section numbers with more space between number and title */
+.section-number {
+  padding-right: 0.5em;
+}
+
+/* prevent monospace from becoming overly large */
+tt, code, pre {
+  font-size: 95%;
+}
+
+/* Fix the height/width aspect for ascii art*/
+.sourcecode pre,
+.art-text pre {
+  line-height: 1.12;
+}
+
+
+/* Add styling for a link in the ToC that points to the top of the document */
+a.toplink {
+  float: right;
+  margin-right: 0.5em;
+}
+
+/* Fix the dl styling to match the RFC 7992 attributes */
+dl > dt,
+dl.dlParallel > dt {
+  float: left;
+  margin-right: 1em;
+}
+dl.dlNewline > dt {
+  float: none;
+}
+
+/* Provide styling for table cell text alignment */
+table td.text-left,
+table th.text-left {
+  text-align: left;
+}
+table td.text-center,
+table th.text-center {
+  text-align: center;
+}
+table td.text-right,
+table th.text-right {
+  text-align: right;
+}
+
+/* Make the alternative author contact information look less like just another
+   author, and group it closer with the primary author contact information */
+.alternative-contact {
+  margin: 0.5em 0 0.25em 0;
+}
+address .non-ascii {
+  margin: 0 0 0 2em;
+}
+
+/* With it being possible to set tables with alignment
+  left, center, and right, { width: 100%; } does not make sense */
+table {
+  width: auto;
+}
+
+/* Avoid reference text that sits in a block with very wide left margin,
+   because of a long floating dt label.*/
+.references dd {
+  overflow: visible;
+}
+
+/* Control caption placement */
+caption {
+  caption-side: bottom;
+}
+
+/* Limit the width of the author address vcard, so names in right-to-left
+   script don't end up on the other side of the page. */
+
+address.vcard {
+  max-width: 30em;
+  margin-right: auto;
+}
+
+/* For address alignment dependent on LTR or RTL scripts */
+address div.left {
+  text-align: left;
+}
+address div.right {
+  text-align: right;
+}
+
+/* Provide table alignment support.  We can't use the alignX classes above
+   since they do unwanted things with caption and other styling. */
+table.right {
+ margin-left: auto;
+ margin-right: 0;
+}
+table.center {
+ margin-left: auto;
+ margin-right: auto;
+}
+table.left {
+ margin-left: 0;
+ margin-right: auto;
+}
+
+/* Give the table caption label the same styling as the figcaption */
+caption a[href] {
+  color: #222;
+}
+
+@media print {
+  .toplink {
+    display: none;
+  }
+
+  /* avoid overwriting the top border line with the ToC header */
+  #toc {
+    padding-top: 1px;
+  }
+
+  /* Avoid page breaks inside dl and author address entries */
+  .vcard {
+    page-break-inside: avoid;
+  }
+
+}
+/* Tweak the bcp14 keyword presentation */
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+/* Tweak the invisible space above H* in order not to overlay links in text above */
+ h2 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 31px;
+ }
+ h3 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 24px;
+ }
+ h4 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 24px;
+ }
+/* Float artwork pilcrow to the right */
+@media screen {
+  .artwork a.pilcrow {
+    display: block;
+    line-height: 0.7;
+    margin-top: 0.15em;
+  }
+}
+/* Make pilcrows on dd visible */
+@media screen {
+  dd:hover > a.pilcrow {
+    visibility: visible;
+  }
+}
+/* Make the placement of figcaption match that of a table's caption
+   by removing the figure's added bottom margin */
+.alignLeft.art-text,
+.alignCenter.art-text,
+.alignRight.art-text {
+   margin-bottom: 0;
+}
+.alignLeft,
+.alignCenter,
+.alignRight {
+  margin: 1em 0 0 0;
+}
+/* In print, the pilcrow won't show on hover, so prevent it from taking up space,
+   possibly even requiring a new line */
+@media print {
+  a.pilcrow {
+    display: none;
+  }
+}
+/* Styling for the external metadata */
+div#external-metadata {
+  background-color: #eee;
+  padding: 0.5em;
+  margin-bottom: 0.5em;
+  display: none;
+}
+div#internal-metadata {
+  padding: 0.5em;                       /* to match the external-metadata padding */
+}
+/* Styling for title RFC Number */
+h1#rfcnum {
+  clear: both;
+  margin: 0 0 -1em;
+  padding: 1em 0 0 0;
+}
+/* Make .olPercent look the same as <ol><li> */
+dl.olPercent > dd {
+  margin-bottom: 0.25em;
+  min-height: initial;
+}
+/* Give aside some styling to set it apart */
+aside {
+  border-left: 1px solid #ddd;
+  margin: 1em 0 1em 2em;
+  padding: 0.2em 2em;
+}
+aside > dl,
+aside > ol,
+aside > ul,
+aside > table,
+aside > p {
+  margin-bottom: 0.5em;
+}
+/* Additional page break settings */
+@media print {
+  figcaption, table caption {
+    page-break-before: avoid;
+  }
+}
+/* Font size adjustments for print */
+@media print {
+  body  { font-size: 10pt;      line-height: normal; max-width: 96%; }
+  h1    { font-size: 1.72em;    padding-top: 1.5em; } /* 1*1.2*1.2*1.2 */
+  h2    { font-size: 1.44em;    padding-top: 1.5em; } /* 1*1.2*1.2 */
+  h3    { font-size: 1.2em;     padding-top: 1.5em; } /* 1*1.2 */
+  h4    { font-size: 1em;       padding-top: 1.5em; }
+  h5, h6 { font-size: 1em;      margin: initial; padding: 0.5em 0 0.3em; }
+}
+/* Sourcecode margin in print, when there's no pilcrow */
+@media print {
+  .artwork,
+  .artwork > pre,
+  .sourcecode {
+    margin-bottom: 1em;
+  }
+}
+/* Avoid narrow tables forcing too narrow table captions, which may render badly */
+table {
+  min-width: 20em;
+}
+/* ol type a */
+ol.type-a { list-style-type: lower-alpha; }
+ol.type-A { list-style-type: upper-alpha; }
+ol.type-i { list-style-type: lower-roman; }
+ol.type-I { list-style-type: lower-roman; }
+/* Apply the print table and row borders in general, on request from the RPC,
+and increase the contrast between border and odd row background slightly */
+table {
+  border: 1px solid #ddd;
+}
+td {
+  border-top: 1px solid #ddd;
+}
+tr {
+  break-inside: avoid;
+}
+tr:nth-child(2n+1) > td {
+  background-color: #f8f8f8;
+}
+/* Use style rules to govern display of the TOC. */
+@media screen and (max-width: 1023px) {
+  #toc nav { display: none; }
+  #toc.active nav { display: block; }
+}
+/* Add support for keepWithNext */
+.keepWithNext {
+  break-after: avoid-page;
+  break-after: avoid-page;
+}
+/* Add support for keepWithPrevious */
+.keepWithPrevious {
+  break-before: avoid-page;
+}
+/* Change the approach to avoiding breaks inside artwork etc. */
+figure, pre, table, .artwork, .sourcecode  {
+  break-before: auto;
+  break-after: auto;
+}
+/* Avoid breaks between <dt> and <dd> */
+dl {
+  break-before: auto;
+  break-inside: auto;
+}
+dt {
+  break-before: auto;
+  break-after: avoid-page;
+}
+dd {
+  break-before: avoid-page;
+  break-after: auto;
+  orphans: 3;
+  widows: 3
+}
+span.break, dd.break {
+  margin-bottom: 0;
+  min-height: 0;
+  break-before: auto;
+  break-inside: auto;
+  break-after: auto;
+}
+/* Undo break-before ToC */
+@media print {
+  #toc {
+    break-before: auto;
+  }
+}
+/* Text in compact lists should not get extra bottom margin space,
+   since that would makes the list not compact */
+ul.compact p, .ulCompact p,
+ol.compact p, .olCompact p {
+ margin: 0;
+}
+/* But the list as a whole needs the extra space at the end */
+section ul.compact,
+section .ulCompact,
+section ol.compact,
+section .olCompact {
+  margin-bottom: 1em;                    /* same as p not within ul.compact etc. */
+}
+/* The tt and code background above interferes with for instance table cell
+   backgrounds.  Changed to something a bit more selective. */
+tt, code {
+  background-color: transparent;
+}
+p tt, p code, li tt, li code {
+  background-color: #f8f8f8;
+}
+/* Tweak the pre margin -- 0px doesn't come out well */
+pre {
+   margin-top: 0.5px;
+}
+/* Tweak the compact list text */
+ul.compact, .ulCompact,
+ol.compact, .olCompact,
+dl.compact, .dlCompact {
+  line-height: normal;
+}
+/* Don't add top margin for nested lists */
+li > ul, li > ol, li > dl,
+dd > ul, dd > ol, dd > dl,
+dl > dd > dl {
+  margin-top: initial;
+}
+/* Elements that should not be rendered on the same line as a <dt> */
+/* This should match the element list in writer.text.TextWriter.render_dl() */
+dd > div.artwork:first-child,
+dd > aside:first-child,
+dd > figure:first-child,
+dd > ol:first-child,
+dd > div.sourcecode:first-child,
+dd > table:first-child,
+dd > ul:first-child {
+  clear: left;
+}
+/* fix for weird browser behaviour when <dd/> is empty */
+dt+dd:empty::before{
+  content: "\00a0";
+}
+/* Make paragraph spacing inside <li> smaller than in body text, to fit better within the list */
+li > p {
+  margin-bottom: 0.5em
+}
+/* Don't let p margin spill out from inside list items */
+li > p:last-of-type:only-child {
+  margin-bottom: 0;
+}
+</style>
+<link href="rfc-local.css" rel="stylesheet" type="text/css">
+</head>
+<body class="xml2rfc">
+<script src="metadata.min.js"></script>
+<table class="ears">
+<thead><tr>
+<td class="left"></td>
+<td class="center">openid-federation-object-metadata-policy</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Perottoni &amp; Schardong</td>
+<td class="center">Standards Track</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">OpenID Connect Working Group</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-30" class="published">30 December 2026</time>
+    </dd>
+<dt class="label-authors">Authors:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">E. Perottoni</div>
+<div class="org">Universidade Federal de Santa Catarina (UFSC)</div>
+</div>
+<div class="author">
+      <div class="author-name">F. Schardong</div>
+<div class="org">Universidade Federal de Santa Catarina (UFSC)</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">OpenID Federation object_member Metadata Policy Operator 1.0 - draft 00</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">This specification defines <code>object_member</code>, an additional OpenID Federation
+metadata policy operator for JSON object-valued metadata parameters. The
+operator uses JSON Pointers to select object members and applies standard
+metadata policy operators to their values.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-requirements-notation-and-c" class="internal xref">Requirements Notation and Conventions</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
+                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-terminology" class="internal xref">Terminology</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-the-object_member-operator" class="internal xref">The object_member Operator</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2.2.1">
+                <p id="section-toc.1-1.2.2.1.1"><a href="#section-2.1" class="auto internal xref">2.1</a>.  <a href="#name-member-paths" class="internal xref">Member Paths</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2.2.2">
+                <p id="section-toc.1-1.2.2.2.1"><a href="#section-2.2" class="auto internal xref">2.2</a>.  <a href="#name-member-policies" class="internal xref">Member Policies</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-policy-resolution" class="internal xref">Policy Resolution</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-policy-application" class="internal xref">Policy Application</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-resolving-a-leaf-entitys-me" class="internal xref">Resolving a Leaf Entity's Metadata Using the object_member Operator</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1">
+                <p id="section-toc.1-1.9.2.1.1"><a href="#appendix-A.1" class="auto internal xref">A.1</a>.  <a href="#name-establish-the-trust-chain" class="internal xref">Establish the Trust Chain</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.2">
+                <p id="section-toc.1-1.9.2.2.1"><a href="#appendix-A.2" class="auto internal xref">A.2</a>.  <a href="#name-read-the-two-subordinate-st" class="internal xref">Read the Two Subordinate Statements</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.3">
+                <p id="section-toc.1-1.9.2.3.1"><a href="#appendix-A.3" class="auto internal xref">A.3</a>.  <a href="#name-resolve-the-metadata-policy" class="internal xref">Resolve the Metadata Policy</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.4">
+                <p id="section-toc.1-1.9.2.4.1"><a href="#appendix-A.4" class="auto internal xref">A.4</a>.  <a href="#name-apply-the-immediate-superio" class="internal xref">Apply the Immediate Superior's Metadata</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.5">
+                <p id="section-toc.1-1.9.2.5.1"><a href="#appendix-A.5" class="auto internal xref">A.5</a>.  <a href="#name-apply-the-policy-and-obtain" class="internal xref">Apply the Policy and Obtain Resolved Metadata</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.5.2.1">
+                    <p id="section-toc.1-1.9.2.5.2.1.1"><a href="#appendix-A.5.1" class="auto internal xref">A.5.1</a>.  <a href="#name-evaluate-member-policies" class="internal xref">Evaluate Member Policies</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.5.2.2">
+                    <p id="section-toc.1-1.9.2.5.2.2.1"><a href="#appendix-A.5.2" class="auto internal xref">A.5.2</a>.  <a href="#name-assemble-the-credential-con" class="internal xref">Assemble the Credential Configurations</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.5.2.3">
+                    <p id="section-toc.1-1.9.2.5.2.3.1"><a href="#appendix-A.5.3" class="auto internal xref">A.5.3</a>.  <a href="#name-check-required-members-and-" class="internal xref">Check Required Members and Return the Metadata</a></p>
+</li>
+                </ul>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-notices" class="internal xref">Notices</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-acknowledgements" class="internal xref">Acknowledgements</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">Section 3.1.1 of OpenID Federation <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span> defines the
+<code>metadata</code> Claim as a JSON object keyed by Entity Type Identifier. The metadata
+of each Entity Type is a JSON object whose parameters are defined by the
+corresponding metadata specification, and some of those parameters have JSON
+object values. For example, Section 12.2.4 of <span>[<a href="#OpenID4VCI" class="cite xref">OpenID4VCI</a>]</span> defines Credential
+Issuer metadata parameters such as <code>credential_response_encryption</code>,
+<code>batch_credential_issuance</code>, and <code>credential_configurations_supported</code>, which
+group related settings in nested objects. The <code>openid_credential_issuer</code>
+Entity Type defined in <span>[<a href="#OpenID.Federation.Wallet" class="cite xref">OpenID.Federation.Wallet</a>]</span> carries these parameters
+unchanged in Federation metadata.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">The <code>metadata_policy</code> Claim addresses individual metadata parameters by name,
+as described in Sections 6.1.1 and 6.1.2 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>. The
+standard operators act on a parameter value as a whole, and Section 6.1.3.1.8
+of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span> requires support for object values only for
+<code>essential</code>. A Superior can therefore require an object-valued parameter to be
+present, but it cannot interoperably restrict or supply individual members of
+that object. For example, a federation cannot require <code>encryption_required</code> to
+be <code>true</code> in <code>credential_response_encryption</code> without replacing the whole
+object.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">The same limitation affects metadata that groups values by role. Research and
+education (R&amp;E) federations based on SAML 2.0 metadata <span>[<a href="#SAML2Meta" class="cite xref">SAML2Meta</a>]</span>
+distinguish technical, support, administrative, and security contacts, and the
+Sirtfi framework <span>[<a href="#Sirtfi" class="cite xref">Sirtfi</a>]</span> relies on each Entity publishing a security contact
+<span>[<a href="#REFEDS.SecurityContact" class="cite xref">REFEDS.SecurityContact</a>]</span>. If these roles are conveyed as members of a single
+object-valued parameter, a Superior cannot apply policy to an individual role.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">This specification defines <code>object_member</code>, an additional metadata policy
+operator. The
+operator selects members of an object-valued parameter with JSON Pointers
+<span>[<a href="#RFC6901" class="cite xref">RFC6901</a>]</span> and applies metadata policy operators to each selected member. It
+takes part in both metadata policy resolution and application, as described
+in Sections 6.1.4.1 and 6.1.4.2 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<div id="requirements-notation-and-conventions">
+<section id="section-1.1">
+        <h3 id="name-requirements-notation-and-c">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-requirements-notation-and-c" class="section-name selfRef">Requirements Notation and Conventions</a>
+        </h3>
+<p id="section-1.1-1">The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
+"SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this
+document are to be interpreted as described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span>
+when, and only when, they appear in all capitals, as shown here.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="terminology">
+<section id="section-1.2">
+        <h3 id="name-terminology">
+<a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
+        </h3>
+<p id="section-1.2-1">This specification uses the terms "Entity", "Entity Configuration", "Entity
+Statement", "Entity Type", "Entity Type Identifier", "Immediate Superior",
+"Intermediate Entity", "Leaf Entity", "Resolved Metadata", "Subordinate
+Statement", "Superior", "Trust Anchor", and "Trust Chain" as defined by
+OpenID Federation 1.1 <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>, the term "Claim" as defined by
+JSON Web Token (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>, and the terms "Credential Issuer" and
+"Credential Configuration" as defined by OpenID for Verifiable Credential
+Issuance 1.0 <span>[<a href="#OpenID4VCI" class="cite xref">OpenID4VCI</a>]</span>.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.2-2">This specification also defines the following terms:<a href="#section-1.2-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlCompact dlParallel" id="section-1.2-3">
+          <dt id="section-1.2-3.1">Member Policy</dt>
+          <dd style="margin-left: 1.5em" id="section-1.2-3.2">A JSON object containing metadata policy operators that apply to one member
+of an object-valued metadata parameter, selected by a JSON Pointer in an
+<code>object_member</code> operand, as defined in <a href="#member-policies" class="auto internal xref">Section 2.2</a>.<a href="#section-1.2-3.2" class="pilcrow">¶</a>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.2-3.3">Absolute Path</dt>
+          <dd style="margin-left: 1.5em" id="section-1.2-3.4">The sequence of decoded JSON Pointer reference tokens from a metadata
+parameter to one of its members, as defined in <a href="#paths" class="auto internal xref">Section 2.1</a>.<a href="#section-1.2-3.4" class="pilcrow">¶</a>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="operator">
+<section id="section-2">
+      <h2 id="name-the-object_member-operator">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-the-object_member-operator" class="section-name selfRef">The object_member Operator</a>
+      </h2>
+<p id="section-2-1"><code>object_member</code> is an additional metadata policy operator. When present, the
+metadata parameter to which the operator applies MUST be a JSON object. An
+absent parameter is processed as described in <a href="#application" class="auto internal xref">Section 4</a>. The operator value MUST be a
+nonempty JSON object. Each key is a pointer as defined in <a href="#paths" class="auto internal xref">Section 2.1</a>, and each
+value is a Member Policy as defined in <a href="#member-policies" class="auto internal xref">Section 2.2</a>.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-2">The following excerpt from a Subordinate Statement constrains the
+<code>credential_response_encryption</code> parameter, defined in Section 12.2.4 of
+<span>[<a href="#OpenID4VCI" class="cite xref">OpenID4VCI</a>]</span>, in the metadata of a Credential Issuer, which uses the
+<code>openid_credential_issuer</code> Entity Type <span>[<a href="#OpenID.Federation.Wallet" class="cite xref">OpenID.Federation.Wallet</a>]</span>. The policy
+requires encrypted Credential Responses and limits the key management
+algorithms to those accepted by the federation. The pointer
+<code>/encryption_required</code> selects the <code>encryption_required</code> member of the
+parameter value.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<span id="name-example-metadata-policy-for"></span><figure id="figure-1">
+        <div class="lang-json sourcecode" id="section-2-3.1">
+<pre>{
+  "metadata_policy": {
+    "openid_credential_issuer": {
+      "credential_response_encryption": {
+        "object_member": {
+          "/encryption_required": {"value": true},
+          "/alg_values_supported": {
+            "subset_of": ["ECDH-ES", "ECDH-ES+A128KW", "ECDH-ES+A256KW"]
+          }
+        }
+      }
+    }
+  },
+  "metadata_policy_crit": ["object_member"]
+}
+</pre>
+</div>
+<figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
+<a href="#name-example-metadata-policy-for" class="selfRef">Example Metadata Policy for <code>credential_response_encryption</code></a>
+        </figcaption></figure>
+<p id="section-2-4">Given the following <code>credential_response_encryption</code> value, the policy
+produces the value shown in <a href="#fig-cre-result" class="auto internal xref">Figure 3</a>. The <code>enc_values_supported</code>
+member, which has no policy, is preserved.<a href="#section-2-4" class="pilcrow">¶</a></p>
+<span id="name-example-credential_response"></span><figure id="figure-2">
+        <div class="lang-json sourcecode" id="section-2-5.1">
+<pre>{
+  "alg_values_supported": ["RSA-OAEP-256", "ECDH-ES"],
+  "enc_values_supported": ["A128GCM", "A256GCM"],
+  "encryption_required": false
+}
+</pre>
+</div>
+<figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
+<a href="#name-example-credential_response" class="selfRef">Example <code>credential_response_encryption</code> Before Applying the Policy</a>
+        </figcaption></figure>
+<span id="name-example-credential_response_"></span><div id="fig-cre-result">
+<figure id="figure-3">
+        <div class="lang-json sourcecode" id="section-2-6.1">
+<pre>{
+  "alg_values_supported": ["ECDH-ES"],
+  "enc_values_supported": ["A128GCM", "A256GCM"],
+  "encryption_required": true
+}
+</pre>
+</div>
+<figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
+<a href="#name-example-credential_response_" class="selfRef">Example <code>credential_response_encryption</code> After Applying the Policy</a>
+        </figcaption></figure>
+</div>
+<p id="section-2-7">A Subordinate Statement that uses <code>object_member</code> MUST list <code>object_member</code>
+in its <code>metadata_policy_crit</code> Claim. A resolver that does not support
+<code>object_member</code> then rejects the Trust Chain, as required by Sections 3.1.3
+and 6.1.3.2 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>, instead of ignoring the Member Policies.<a href="#section-2-7" class="pilcrow">¶</a></p>
+<p id="section-2-8">Section 6.1.3 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span> requires each operator definition to
+specify the following properties. For <code>object_member</code>, they are:<a href="#section-2-8" class="pilcrow">¶</a></p>
+<ul class="compact">
+<li class="compact" id="section-2-9.1">Metadata parameter JSON values: object. Support is mandatory.<a href="#section-2-9.1" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="section-2-9.2">Operator JSON values: object whose member names are JSON Pointers as
+defined in <a href="#paths" class="auto internal xref">Section 2.1</a> and whose member values are Member Policies as defined
+in <a href="#member-policies" class="auto internal xref">Section 2.2</a>. Support is mandatory.<a href="#section-2-9.2" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="section-2-9.3">Combination with other operators: in the metadata parameter policy that
+contains <code>object_member</code>, MAY be combined with <code>essential</code> and MUST NOT be
+combined with any other operator, in an individual or a merged policy. A
+prohibited combination produces a policy error. This restriction applies
+only to the metadata parameter policy; Member Policies MAY contain other
+operators, as described in <a href="#member-policies" class="auto internal xref">Section 2.2</a>. When <code>essential</code> is combined
+with <code>object_member</code>, <code>essential: true</code> requires the metadata parameter
+itself to be present after its Member Policies have run.<a href="#section-2-9.3" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="section-2-9.4">Order of application: before <code>essential</code>. Because <code>object_member</code> cannot be
+combined with <code>value</code>, the requirement in Section 6.1.3.2 of
+<span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span> that value-modifying operators be applied after
+<code>value</code> is satisfied.<a href="#section-2-9.4" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="section-2-9.5">Operator value merge: operands from different Subordinate Statements are
+merged path by path, as described in <a href="#resolution" class="auto internal xref">Section 3</a>. An unsuccessful merge
+of a Member Policy, or a violation of the ancestor rule, produces a policy
+error.<a href="#section-2-9.5" class="pilcrow">¶</a>
+</li>
+      </ul>
+<div id="paths">
+<section id="section-2.1">
+        <h3 id="name-member-paths">
+<a href="#section-2.1" class="section-number selfRef">2.1. </a><a href="#name-member-paths" class="section-name selfRef">Member Paths</a>
+        </h3>
+<p id="section-2.1-1">Each pointer MUST use the JSON string representation from Sections 3 and 5 of
+<span>[<a href="#RFC6901" class="cite xref">RFC6901</a>]</span>. For the outer <code>object_member</code>, the pointer starts at the metadata
+parameter. For a nested <code>object_member</code>, the pointer starts at the member
+selected by the enclosing policy. Each decoded reference token identifies one
+object member, using exact Unicode code point matching as specified in Section
+4 of <span>[<a href="#RFC6901" class="cite xref">RFC6901</a>]</span>. The empty pointer and URI fragment representations are
+invalid. The pointer <code>/</code> selects a member whose name is the empty string.<a href="#section-2.1-1" class="pilcrow">¶</a></p>
+<p id="section-2.1-2">Pointers traverse only objects. Numeric tokens are object member names. The
+token <code>-</code>, which Section 4 of <span>[<a href="#RFC6901" class="cite xref">RFC6901</a>]</span> uses to refer to a nonexistent array
+element, is also an object member name. A pointer can select an array value as
+a whole. Traversing into an array or any
+other non-object value is a policy error.<a href="#section-2.1-2" class="pilcrow">¶</a></p>
+<p id="section-2.1-3">The Absolute Path of a member is the sequence of decoded tokens from the
+parameter to that member. For a member selected by a nested pointer, the
+Absolute Path is the Absolute Path of the enclosing member followed by the
+decoded tokens of the nested pointer. For example, <code>/b</code> inside a
+nested <code>object_member</code> at <code>/a</code> identifies the same path as the single
+pointer <code>/a/b</code> at the parameter level.<a href="#section-2.1-3" class="pilcrow">¶</a></p>
+<p id="section-2.1-4">An Absolute Path is an ancestor of another path if its token sequence is a
+proper prefix of the other sequence. For example, <code>/a</code> is an ancestor of
+<code>/a/b</code>. The pointer <code>/a~1b</code> selects a distinct root member named <code>a/b</code>.<a href="#section-2.1-4" class="pilcrow">¶</a></p>
+<p id="section-2.1-5">The resolver can compare JSON Pointer paths when merging policies, before
+reading the metadata values those paths select.<a href="#section-2.1-5" class="pilcrow">¶</a></p>
+<p id="section-2.1-6">Pointers select members by exact name. This specification does not define
+wildcards or other patterns that select several members at once. For
+parameters whose member names are chosen by each Entity, such as the
+Credential Configuration identifiers in <code>credential_configurations_supported</code>
+          <span>[<a href="#OpenID4VCI" class="cite xref">OpenID4VCI</a>]</span>, a policy can address a member only by the name the Entity uses.
+Such policies are therefore most practical in Subordinate Statements issued by
+the Immediate Superior, which knows the metadata of its Subordinate, or in
+federations whose profile standardizes the member names.<a href="#section-2.1-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="member-policies">
+<section id="section-2.2">
+        <h3 id="name-member-policies">
+<a href="#section-2.2" class="section-number selfRef">2.2. </a><a href="#name-member-policies" class="section-name selfRef">Member Policies</a>
+        </h3>
+<p id="section-2.2-1">A Member Policy MUST be a nonempty JSON object. Its names MUST be drawn from
+the standard operators <code>value</code>, <code>add</code>, <code>default</code>, <code>one_of</code>, <code>subset_of</code>,
+<code>superset_of</code>, and <code>essential</code>, and from additional operators permitted in
+Member Policies as described below. Alternatively, it MUST contain
+<code>object_member</code> with optional <code>essential</code>. A nested <code>object_member</code> operand
+has the same syntax and validation requirements as the outer operand. Any
+other combination with <code>object_member</code> is a policy error.<a href="#section-2.2-1" class="pilcrow">¶</a></p>
+<p id="section-2.2-2">An additional operator, as described in Section 6.1.3.2 of
+<span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>, MAY appear in a Member Policy only if both of the
+following conditions hold:<a href="#section-2.2-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="compact type-1" id="section-2.2-3">
+<li id="section-2.2-3.1">The specification that defines the operator explicitly permits its use in
+<code>object_member</code> Member Policies and, for that use, specifies the
+properties required by Section 6.1.3 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>: the
+supported JSON value types, the operators it may be combined with, its
+order of application, and its operator value merge rule.<a href="#section-2.2-3.1" class="pilcrow">¶</a>
+</li>
+          <li id="section-2.2-3.2">The operator is listed in <code>metadata_policy_crit</code>, as processed under
+Section 6.1.4.1 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>.<a href="#section-2.2-3.2" class="pilcrow">¶</a>
+</li>
+        </ol>
+<p id="section-2.2-4">An additional operator that does not meet both conditions is a policy error
+when it appears in a Member Policy, even if the resolver understands it. A
+resolver that does not understand or cannot process an additional operator
+that meets both conditions MUST produce a policy error, as required by
+Section 6.1.3.2 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>.<a href="#section-2.2-4" class="pilcrow">¶</a></p>
+<p id="section-2.2-5">Within a Member Policy, a resolver MUST support every metadata parameter and
+operator JSON value type that Section 6.1.3.1 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span> lists
+for each standard operator, whether that type is marked as mandatory or
+optional. Section 6.1.3.1.8 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span> makes support for object
+values OPTIONAL for all standard operators except <code>essential</code>. This
+specification makes that support mandatory in Member Policies, including
+object values in <code>value</code> and <code>default</code>, and arrays of objects in <code>add</code>,
+<code>subset_of</code>, and <code>superset_of</code>. Because <code>object_member</code> is always a critical
+operator, this uniform set of types ensures that every resolver that
+implements this specification reaches the same result for a given Trust
+Chain. A selected member or operand whose type is not listed for the operator
+is a policy error. The resolver MUST validate operator operands and
+combinations even when the selected member is absent. For an additional
+operator, the resolver MUST support the types that the operator's
+specification defines for Member Policies.<a href="#section-2.2-5" class="pilcrow">¶</a></p>
+<p id="section-2.2-6">A standard operator has the same semantics for a selected member as it does
+for a metadata parameter. The resolver follows the standard rules for
+combining and merging standard operators and applies them in the order listed
+above. An additional operator follows the combination, order, and merge rules
+of its specification. As required by Section 6.1.3.2 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>,
+a value-modifying additional operator is applied after <code>value</code>, and a
+value-checking one before <code>essential</code>. The resolver evaluates <code>essential</code> at
+ancestor paths as described in <a href="#application" class="auto internal xref">Section 4</a>.<a href="#section-2.2-6" class="pilcrow">¶</a></p>
+<p id="section-2.2-7">For JSON value comparisons in Member Policies, implementations MUST use the
+equality rules in Section 4.6 of <span>[<a href="#RFC6902" class="cite xref">RFC6902</a>]</span>. In particular, comparison of
+objects is independent of member order. Where the standard rules leave the
+order of a set operation undefined, an intersection retains the order of the
+first occurrence of each retained element in the left operand. A union keeps
+the first occurrence of each element as encountered in the left operand
+followed by the right operand. In a merge, the accumulated policy supplies the
+left operand. When applying <code>subset_of</code>, the member supplies the left operand.
+When applying <code>add</code> to a present member, the resolver MUST preserve the existing
+array and append only new values, in operand order.<a href="#section-2.2-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="resolution">
+<section id="section-3">
+      <h2 id="name-policy-resolution">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-policy-resolution" class="section-name selfRef">Policy Resolution</a>
+      </h2>
+<p id="section-3-1">The resolver MUST validate each <code>object_member</code> operand before merging it.
+Invalid operands, malformed pointers, invalid operator combinations, and
+duplicate member names in any object within the operator value MUST produce a
+policy error. Member names are compared after JSON escape decoding, as in
+Section 2.3 of <span>[<a href="#RFC7493" class="cite xref">RFC7493</a>]</span>. Decoded strings and member names in the operator
+value MUST consist of Unicode scalar values, which excludes the unpaired
+surrogates that Section 8.2 of <span>[<a href="#RFC8259" class="cite xref">RFC8259</a>]</span> permits. A resolver unable to
+compare a JSON value according to <a href="#member-policies" class="auto internal xref">Section 2.2</a> MUST produce a policy
+error.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-2">The resolver MUST normalize an operand to a mapping from Absolute Paths to
+policies before merging or applying it. For each entry, the resolver computes its Absolute
+Path as described in <a href="#paths" class="auto internal xref">Section 2.1</a> and records the entry's operators other than
+<code>object_member</code> at that path.
+If the entry contains <code>object_member</code>, the resolver repeats the procedure for the
+nested operand, using that entry's path as its starting point. An entry that only
+contains <code>object_member</code> contributes no policy at its own path. If two
+entries in one operand contribute operators at the same Absolute
+Path, the resolver MUST produce a policy error.<a href="#section-3-2" class="pilcrow">¶</a></p>
+<p id="section-3-3">The following policy for the <code>credential_configurations_supported</code> parameter
+<span>[<a href="#OpenID4VCI" class="cite xref">OpenID4VCI</a>]</span> has an invalid <code>object_member</code> operand. The nested
+<code>/credential_signing_alg_values_supported</code> entry under <code>/UniversityDegreeCredential</code> and
+the flat <code>/UniversityDegreeCredential/credential_signing_alg_values_supported</code> entry
+both resolve to the same Absolute Path.<a href="#section-3-3" class="pilcrow">¶</a></p>
+<span id="name-example-of-an-invalid-opera"></span><figure id="figure-4">
+        <div class="lang-json sourcecode" id="section-3-4.1">
+<pre>{
+  "metadata_policy": {
+    "openid_credential_issuer": {
+      "credential_configurations_supported": {
+        "object_member": {
+          "/UniversityDegreeCredential": {
+            "object_member": {
+              "/credential_signing_alg_values_supported": {
+                "essential": true
+              }
+            }
+          },
+          "/UniversityDegreeCredential/credential_signing_alg_values_supported": {
+            "subset_of": ["ES256", "ES384"]
+          }
+        }
+      }
+    }
+  },
+  "metadata_policy_crit": ["object_member"]
+}
+</pre>
+</div>
+<figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
+<a href="#name-example-of-an-invalid-opera" class="selfRef">Example of an Invalid Operand with a Duplicate Absolute Path</a>
+        </figcaption></figure>
+<p id="section-3-5">If a path with a policy is an ancestor of another path with a policy, the
+ancestor policy MUST contain only <code>essential</code>. The resolver MUST enforce this
+rule before and after merging. In the following example, <code>value</code> would replace
+<code>/UniversityDegreeCredential/proof_types_supported</code> with an object containing only the
+<code>attestation</code> proof type, removing the <code>jwt</code> member required by the rule at
+<code>/UniversityDegreeCredential/proof_types_supported/jwt</code>.<a href="#section-3-5" class="pilcrow">¶</a></p>
+<span id="name-example-of-an-invalid-operan"></span><figure id="figure-5">
+        <div class="lang-json sourcecode" id="section-3-6.1">
+<pre>{
+  "metadata_policy": {
+    "openid_credential_issuer": {
+      "credential_configurations_supported": {
+        "object_member": {
+          "/UniversityDegreeCredential/proof_types_supported": {
+            "value": {
+              "attestation": {
+                "proof_signing_alg_values_supported": ["ES256"]
+              }
+            }
+          },
+          "/UniversityDegreeCredential/proof_types_supported/jwt": {
+            "essential": true
+          }
+        }
+      }
+    }
+  },
+  "metadata_policy_crit": ["object_member"]
+}
+</pre>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-example-of-an-invalid-operan" class="selfRef">Example of an Invalid Operand with an Ancestor Policy Conflict</a>
+        </figcaption></figure>
+<p id="section-3-7">The resolver processes Subordinate Statements in the order specified in
+Section 6.1.4.1 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>. When the accumulated policy and the
+next Subordinate Statement both use <code>object_member</code> for the same Entity Type
+and parameter, the resolver MUST merge their normalized operands as follows.<a href="#section-3-7" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="compact type-1" id="section-3-8">
+<li id="section-3-8.1">Include every Absolute Path occurring in either operand. Paths with the
+same decoded token sequence identify the same member.<a href="#section-3-8.1" class="pilcrow">¶</a>
+</li>
+        <li id="section-3-8.2">For a path occurring in both operands, combine the Member Policies using
+the merge rule of each operator, as defined in Section 6.1.3.1 of
+<span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span> for standard operators and in the defining
+specification for additional operators. Include operators occurring in
+only one Member Policy. If both specify an operator, merge its operands by
+that operator's rule. For example, <code>essential</code> merges by logical OR and
+two <code>value</code> operands must be equal.<a href="#section-3-8.2" class="pilcrow">¶</a>
+</li>
+        <li id="section-3-8.3">Validate the combined paths, combined Member Policies, and the containing
+parameter policy. An unsuccessful operator merge or violation of the
+ancestor rule MUST produce a policy error.<a href="#section-3-8.3" class="pilcrow">¶</a>
+</li>
+      </ol>
+<p id="section-3-9">If only one of them uses <code>object_member</code> for that parameter, the resolver
+copies its normalized operand into the accumulated policy, as Section 6.1.4.1
+of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span> requires for operators absent from the accumulated
+policy, and then performs the validation in step 3. For example, a Trust
+Anchor's <code>essential</code> on the parameter combined with an Intermediate Entity's
+<code>object_member</code> is a valid parameter policy. A Trust Anchor's <code>value</code> on the
+parameter combined with an Intermediate Entity's <code>object_member</code> produces a
+policy error.<a href="#section-3-9" class="pilcrow">¶</a></p>
+<p id="section-3-10">For example, a Trust Anchor uses a nested <code>object_member</code> at
+<code>/UniversityDegreeCredential</code> to require <code>/credential_signing_alg_values_supported</code> and
+to limit it to <code>ES256</code> and <code>ES384</code>. An Intermediate Entity uses the flat
+pointer <code>/UniversityDegreeCredential/credential_signing_alg_values_supported</code> to limit
+the algorithms to <code>ES256</code>. The two rules apply to the same member, so the
+merged parameter policy contains <code>essential</code> and the intersection of the two
+<code>subset_of</code> operands at that path.<a href="#section-3-10" class="pilcrow">¶</a></p>
+<span id="name-example-merged-policy-for-c"></span><figure id="figure-6">
+        <div class="lang-json sourcecode" id="section-3-11.1">
+<pre>{
+  "metadata_policy": {
+    "openid_credential_issuer": {
+      "credential_configurations_supported": {
+        "object_member": {
+          "/UniversityDegreeCredential/credential_signing_alg_values_supported": {
+            "subset_of": ["ES256"],
+            "essential": true
+          }
+        }
+      }
+    }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-6" class="selfRef">Figure 6</a>:
+<a href="#name-example-merged-policy-for-c" class="selfRef">Example Merged Policy for <code>credential_configurations_supported</code></a>
+        </figcaption></figure>
+<p id="section-3-12"><a href="#chain-example" class="auto internal xref">Appendix A</a> gives a non-normative example of metadata resolution
+through a Trust Chain that uses <code>object_member</code>.<a href="#section-3-12" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="application">
+<section id="section-4">
+      <h2 id="name-policy-application">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-policy-application" class="section-name selfRef">Policy Application</a>
+      </h2>
+<p id="section-4-1">The resolver MUST use the normalized policy from <a href="#resolution" class="auto internal xref">Section 3</a>. It MUST
+produce a policy error if the input parameter is present and is not an object,
+or if any object within it, including objects inside arrays, contains
+duplicate member names. Decoded strings and member names in the input
+parameter MUST consist of Unicode scalar values; otherwise, the resolver MUST
+produce a policy error.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-2">For each path with a policy and no descendant path with a policy, the resolver
+MUST perform the following steps using the original input object.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="compact type-1" id="section-4-3">
+<li id="section-4-3.1">Walk its decoded tokens. If the parameter or an object member along the path
+is absent, use an absent selected member as input to the Member Policy. If
+a present value must be traversed and is not an object, produce a policy
+error. A <code>null</code> value at the selected member also produces a policy error.<a href="#section-4-3.1" class="pilcrow">¶</a>
+</li>
+        <li id="section-4-3.2">Apply the Member Policy to that input as specified in <a href="#member-policies" class="auto internal xref">Section 2.2</a>.
+Record the resulting member value or absence. In particular, <code>default</code>
+can create an absent member, and <code>value</code> with a <code>null</code> operand removes the
+member. A resulting empty array or empty object counts as present for
+<code>essential</code>. Additional requirements on a member's content follow from
+the parameter's metadata specification or federation profile.<a href="#section-4-3.2" class="pilcrow">¶</a>
+</li>
+      </ol>
+<p id="section-4-4">The resolver MUST assemble the result from the original object and the
+recorded changes. For each resulting value, write it at its path, creating
+missing parent objects as needed. If the parameter was absent, create its root
+object only if at least one resulting value is written. For each absent
+result, remove the selected member if it was present. Preserve other members
+and retain existing objects that become empty, including the root.<a href="#section-4-4" class="pilcrow">¶</a></p>
+<p id="section-4-5">The resolver MUST then evaluate each <code>essential</code> at an ancestor path against
+the assembled result. A descendant policy can satisfy its ancestor's
+<code>essential</code> by creating the object. For example, <code>default</code> on an absent child
+can create the required parent. An absent parent whose descendant policies
+produce no values fails an <code>essential: true</code> check at that parent.<a href="#section-4-5" class="pilcrow">¶</a></p>
+<p id="section-4-6">On a policy error the resolver MUST discard the pending changes and consider
+the Trust Chain invalid as required by Section 6.1.4 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>.<a href="#section-4-6" class="pilcrow">¶</a></p>
+<p id="section-4-7">The following policy for the <code>credential_configurations_supported</code> parameter
+shows how a default at a descendant path can create a required parent object.<a href="#section-4-7" class="pilcrow">¶</a></p>
+<span id="name-example-metadata-policy-wit"></span><figure id="figure-7">
+        <div class="lang-json sourcecode" id="section-4-8.1">
+<pre>{
+  "metadata_policy": {
+    "openid_credential_issuer": {
+      "credential_configurations_supported": {
+        "object_member": {
+          "/UniversityDegreeCredential/format": {"essential": true},
+          "/UniversityDegreeCredential/credential_signing_alg_values_supported": {
+            "default": ["ES256"]
+          },
+          "/UniversityDegreeCredential/proof_types_supported/jwt": {
+            "essential": true,
+            "object_member": {
+              "/proof_signing_alg_values_supported": {
+                "default": ["ES256"]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata_policy_crit": ["object_member"]
+}
+</pre>
+</div>
+<figcaption><a href="#figure-7" class="selfRef">Figure 7</a>:
+<a href="#name-example-metadata-policy-wit" class="selfRef">Example Metadata Policy with Defaults in <code>credential_configurations_supported</code></a>
+        </figcaption></figure>
+<p id="section-4-9">An input with the following <code>credential_configurations_supported</code> value, in
+which format-specific members are omitted, yields the value shown in
+<a href="#fig-ccs-result" class="auto internal xref">Figure 9</a>. The <code>credential_signing_alg_values_supported</code> member is
+present, so its <code>default</code> has no effect. The default for
+<code>/UniversityDegreeCredential/proof_types_supported/jwt/proof_signing_alg_values_supported</code>
+creates the missing <code>proof_types_supported</code> and <code>jwt</code> objects, so the
+<code>essential</code> check for <code>/UniversityDegreeCredential/proof_types_supported/jwt</code> succeeds.
+Section 12.2.4 of <span>[<a href="#OpenID4VCI" class="cite xref">OpenID4VCI</a>]</span> requires <code>proof_types_supported</code> when
+<code>cryptographic_binding_methods_supported</code> is present, so the policy also
+supplies metadata the Leaf omitted. If <code>proof_types_supported</code> is present as
+an array, evaluating that path produces a policy error.<a href="#section-4-9" class="pilcrow">¶</a></p>
+<p id="section-4-10">The <code>essential</code> rule at <code>/UniversityDegreeCredential/format</code> ensures that the defaults
+complete an existing Credential Configuration rather than create a new one.
+If the input lacks the <code>UniversityDegreeCredential</code> member, that check fails and the
+resolver produces a policy error.<a href="#section-4-10" class="pilcrow">¶</a></p>
+<span id="name-example-credential_configur"></span><figure id="figure-8">
+        <div class="lang-json sourcecode" id="section-4-11.1">
+<pre>{
+  "UniversityDegreeCredential": {
+    "format": "jwt_vc_json",
+    "cryptographic_binding_methods_supported": ["did:example"],
+    "credential_signing_alg_values_supported": ["ES384"]
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-8" class="selfRef">Figure 8</a>:
+<a href="#name-example-credential_configur" class="selfRef">Example <code>credential_configurations_supported</code> Before Applying the Policy</a>
+        </figcaption></figure>
+<span id="name-example-credential_configura"></span><div id="fig-ccs-result">
+<figure id="figure-9">
+        <div class="lang-json sourcecode" id="section-4-12.1">
+<pre>{
+  "UniversityDegreeCredential": {
+    "format": "jwt_vc_json",
+    "cryptographic_binding_methods_supported": ["did:example"],
+    "credential_signing_alg_values_supported": ["ES384"],
+    "proof_types_supported": {
+      "jwt": {"proof_signing_alg_values_supported": ["ES256"]}
+    }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-9" class="selfRef">Figure 9</a>:
+<a href="#name-example-credential_configura" class="selfRef">Example <code>credential_configurations_supported</code> After Applying the Policy</a>
+        </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="security">
+<section id="section-5">
+      <h2 id="name-security-considerations">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<p id="section-5-1">Member Policies are part of the metadata policy and are therefore evaluated
+during Trust Chain resolution, as required by the Integral Metadata
+Enforcement principle in Section 6.1.1 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>. As with any
+metadata policy, a Member Policy in a Subordinate Statement affects the
+subject of the statement and the subject's Subordinates. Superiors SHOULD
+scope Member Policies to the intended Entity Types and metadata parameters.
+The authority to set a member value comes from the validated Trust Chain.
+Verifying properties of the value itself, such as whether the Credential
+Endpoint actually supports an advertised algorithm, is an application
+concern.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2">An <code>essential</code> rule requires only that the selected member be present after
+policy application. As described in <a href="#application" class="auto internal xref">Section 4</a>, an empty array or empty
+object counts as present, consistent with Table 1 in Section 6.1.3.1.8 of
+<span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>, where <code>subset_of</code> can produce an empty array that
+satisfies <code>essential</code>. A policy contributed by an Intermediate Entity, or the
+<code>metadata</code> Claim of the Immediate Superior, can therefore remove every member
+of an object whose presence a Superior requires, for example by applying
+<code>value</code> with a <code>null</code> operand to each member, and the Superior's <code>essential</code>
+check still succeeds. A Superior that requires specific content SHOULD place
+<code>essential</code> at the paths of the required members rather than only at their
+parent.<a href="#section-5-2" class="pilcrow">¶</a></p>
+<p id="section-5-3">Implementations MUST interpret pointer tokens only as keys in the JSON object.
+Implementations SHOULD use data structures that isolate these keys from
+inherited properties and other host language object behavior, so that a token
+such as <code>__proto__</code> cannot reach an object prototype. Implementations SHOULD limit pointer
+count, token length, Absolute Path length, policy nesting depth, and the size
+and depth of input and output values.
+If a limit prevents evaluation of a critical operator, the resolver MUST
+reject the Trust Chain.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">Detecting duplicate member names and unpaired surrogates requires a JSON
+parser that reports them at any depth. Many JSON parsers silently keep one of
+the duplicate members, as JWT libraries may do for Claim Names under Section 4
+of <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>; such a parser does not meet the requirements of <a href="#resolution" class="auto internal xref">Section 3</a>
+and <a href="#application" class="auto internal xref">Section 4</a>. Rejecting duplicates prevents a resolver and a consumer of
+the Resolved Metadata from applying the policy to different values of the
+same member.<a href="#section-5-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana">
+<section id="section-6">
+      <h2 id="name-iana-considerations">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-6-1">This document requests no IANA actions.<a href="#section-6-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<section id="section-7">
+      <h2 id="name-normative-references">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+      </h2>
+<dl class="references">
+<dt id="OpenID.Federation">[OpenID.Federation]</dt>
+      <dd>
+<span class="refAuthor">Hedberg, R.</span>, <span class="refAuthor">Jones, M.B., Ed.</span>, <span class="refAuthor">De Marco, G.</span>, <span class="refAuthor">Solberg, A.Å.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">V. Dzhuvinov</span>, <span class="refTitle">"OpenID Federation 1.1"</span>, <time datetime="2026-05-05" class="refDate">5 May 2026</time>, <span>&lt;<a href="https://openid.net/specs/openid-federation-1_1.html">https://openid.net/specs/openid-federation-1_1.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+      <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc2119">https://www.rfc-editor.org/info/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6901">[RFC6901]</dt>
+      <dd>
+<span class="refAuthor">Bryan, P., Ed.</span>, <span class="refAuthor">Zyp, K.</span>, and <span class="refAuthor">M. Nottingham</span>, <span class="refTitle">"JavaScript Object Notation (JSON) Pointer"</span>, <span class="seriesInfo">RFC 6901</span>, <time datetime="2013-04" class="refDate">April 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc6901">https://www.rfc-editor.org/info/rfc6901</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6902">[RFC6902]</dt>
+      <dd>
+<span class="refAuthor">Bryan, P., Ed.</span> and <span class="refAuthor">M. Nottingham, Ed.</span>, <span class="refTitle">"JavaScript Object Notation (JSON) Patch"</span>, <span class="seriesInfo">RFC 6902</span>, <time datetime="2013-04" class="refDate">April 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc6902">https://www.rfc-editor.org/info/rfc6902</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+    <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8174">https://www.rfc-editor.org/info/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+<section id="section-8">
+      <h2 id="name-informative-references">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+      </h2>
+<dl class="references">
+<dt id="OpenID.Federation.Wallet">[OpenID.Federation.Wallet]</dt>
+      <dd>
+<span class="refAuthor">De Marco, G.</span>, <span class="refAuthor">Hedberg, R.</span>, <span class="refAuthor">Jones, M.B.</span>, and <span class="refAuthor">J. Bradley</span>, <span class="refTitle">"OpenID Federation for Wallet Architectures 1.0 - draft 06"</span>, <time datetime="2026-11-12" class="refDate">12 November 2026</time>, <span>&lt;<a href="https://openid.net/specs/openid-federation-wallet-1_0.html">https://openid.net/specs/openid-federation-wallet-1_0.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="OpenID4VCI">[OpenID4VCI]</dt>
+      <dd>
+<span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Yasuda, K.</span>, <span class="refAuthor">Looker, T.</span>, and <span class="refAuthor">P. Bastian</span>, <span class="refTitle">"OpenID for Verifiable Credential Issuance 1.0"</span>, <time datetime="2025-09-16" class="refDate">16 September 2025</time>, <span>&lt;<a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html">https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="REFEDS.SecurityContact">[REFEDS.SecurityContact]</dt>
+      <dd>
+<span class="refAuthor">REFEDS</span>, <span class="refTitle">"Security Contact Metadata Extension Schema"</span>, <time datetime="2016-04-25" class="refDate">25 April 2016</time>, <span>&lt;<a href="https://refeds.org/metadata/contactType/security">https://refeds.org/metadata/contactType/security</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7493">[RFC7493]</dt>
+      <dd>
+<span class="refAuthor">Bray, T., Ed.</span>, <span class="refTitle">"The I-JSON Message Format"</span>, <span class="seriesInfo">RFC 7493</span>, <time datetime="2015-03" class="refDate">March 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7493">https://www.rfc-editor.org/info/rfc7493</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7519">[RFC7519]</dt>
+      <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Token (JWT)"</span>, <span class="seriesInfo">RFC 7519</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7519">https://www.rfc-editor.org/info/rfc7519</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8259">[RFC8259]</dt>
+      <dd>
+<span class="refAuthor">Bray, T., Ed.</span>, <span class="refTitle">"The JavaScript Object Notation (JSON) Data Interchange Format"</span>, <span class="seriesInfo">RFC 8259</span>, <span class="seriesInfo">STD 90</span>, <time datetime="2017-12" class="refDate">December 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8259">https://www.rfc-editor.org/info/rfc8259</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="SAML2Meta">[SAML2Meta]</dt>
+      <dd>
+<span class="refAuthor">Cantor, S.</span>, <span class="refAuthor">Moreh, J.</span>, <span class="refAuthor">Philpott, R.</span>, and <span class="refAuthor">E. Maler</span>, <span class="refTitle">"Metadata for the OASIS Security Assertion Markup Language (SAML) V2.0"</span>, <span class="seriesInfo">OASIS Standard saml-metadata-2.0-os</span>, <time datetime="2005-03" class="refDate">March 2005</time>, <span>&lt;<a href="https://docs.oasis-open.org/security/saml/v2.0/saml-metadata-2.0-os.pdf">https://docs.oasis-open.org/security/saml/v2.0/saml-metadata-2.0-os.pdf</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="Sirtfi">[Sirtfi]</dt>
+    <dd>
+<span class="refAuthor">REFEDS Sirtfi Working Group</span>, <span class="refTitle">"A Security Incident Response Trust Framework for Federated Identity (Sirtfi) Version 2"</span>, <time datetime="2022-07" class="refDate">July 2022</time>, <span>&lt;<a href="https://refeds.org/wp-content/uploads/2022/08/Sirtfi-v2.pdf">https://refeds.org/wp-content/uploads/2022/08/Sirtfi-v2.pdf</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+<div id="chain-example">
+<section id="appendix-A">
+      <h2 id="name-resolving-a-leaf-entitys-me">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-resolving-a-leaf-entitys-me" class="section-name selfRef">Resolving a Leaf Entity's Metadata Using the object_member Operator</a>
+      </h2>
+<p id="appendix-A-1">This appendix is non-normative. The Trust Chain subject is the Leaf Credential
+Issuer <code>https://university.example.edu</code>, a university that issues digital
+degrees. It participates in a national research and education (R&amp;E)
+federation operated by the Intermediate Entity
+<code>https://federation.example.org</code>, which is a Subordinate of the Trust Anchor
+<code>https://ta.example.org</code>.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<p id="appendix-A-2">The Leaf's metadata is adapted from the non-normative examples in Appendices
+A.1.1.2 and I.1 of <span>[<a href="#OpenID4VCI" class="cite xref">OpenID4VCI</a>]</span>. The federation profile standardizes the
+Credential Configuration identifier <code>UniversityDegreeCredential</code> for
+university degrees, so Superiors can address that Credential Configuration by
+name. The excerpts show the claims relevant to metadata resolution and omit
+other parameters. Assume the Entity Statements have valid signatures, keys,
+and timestamps, and the resolver supports <code>object_member</code>.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
+<div id="chain-input">
+<section id="appendix-A.1">
+        <h3 id="name-establish-the-trust-chain">
+<a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-establish-the-trust-chain" class="section-name selfRef">Establish the Trust Chain</a>
+        </h3>
+<p id="appendix-A.1-1">The Leaf publishes its Entity Configuration with
+<code>https://federation.example.org</code> as an authority hint and with the following
+Credential Issuer metadata.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+<span id="name-example-leaf-entity-configu"></span><figure id="figure-10">
+          <div class="lang-json sourcecode" id="appendix-A.1-2.1">
+<pre>{
+  "iss": "https://university.example.edu",
+  "sub": "https://university.example.edu",
+  "authority_hints": ["https://federation.example.org"],
+  "metadata": {
+    "openid_credential_issuer": {
+      "credential_issuer": "https://university.example.edu",
+      "credential_endpoint": "https://university.example.edu/credential",
+      "credential_response_encryption": {
+        "alg_values_supported": ["RSA-OAEP-256", "ECDH-ES"],
+        "enc_values_supported": ["A128GCM"],
+        "encryption_required": false
+      },
+      "credential_configurations_supported": {
+        "UniversityDegreeCredential": {
+          "format": "jwt_vc_json",
+          "scope": "UniversityDegree",
+          "cryptographic_binding_methods_supported": ["did:example"],
+          "credential_signing_alg_values_supported": ["ES256"],
+          "credential_definition": {
+            "type": ["VerifiableCredential", "UniversityDegreeCredential"]
+          },
+          "proof_types_supported": {
+            "jwt": {
+              "proof_signing_alg_values_supported": ["ES256", "ES384", "EdDSA"]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-10" class="selfRef">Figure 10</a>:
+<a href="#name-example-leaf-entity-configu" class="selfRef">Example Leaf Entity Configuration</a>
+          </figcaption></figure>
+<p id="appendix-A.1-3">The Intermediate Entity's Entity Configuration names <code>https://ta.example.org</code>
+in <code>authority_hints</code>. The resolver obtains the Intermediate Entity's
+Subordinate Statement about the Leaf and the Trust Anchor's Subordinate
+Statement about the Intermediate Entity. The chain has four entries in the
+order described by Section 4 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>.<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="compact type-1" id="appendix-A.1-4">
+<li id="appendix-A.1-4.1">The Leaf's Entity Configuration, issued by <code>https://university.example.edu</code>.<a href="#appendix-A.1-4.1" class="pilcrow">¶</a>
+</li>
+          <li id="appendix-A.1-4.2">The Subordinate Statement issued by <code>https://federation.example.org</code> about
+<code>https://university.example.edu</code>.<a href="#appendix-A.1-4.2" class="pilcrow">¶</a>
+</li>
+          <li id="appendix-A.1-4.3">The Subordinate Statement issued by <code>https://ta.example.org</code> about
+<code>https://federation.example.org</code>.<a href="#appendix-A.1-4.3" class="pilcrow">¶</a>
+</li>
+          <li id="appendix-A.1-4.4">The Trust Anchor's Entity Configuration, issued by <code>https://ta.example.org</code>.<a href="#appendix-A.1-4.4" class="pilcrow">¶</a>
+</li>
+        </ol>
+</section>
+</div>
+<div id="chain-statements">
+<section id="appendix-A.2">
+        <h3 id="name-read-the-two-subordinate-st">
+<a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-read-the-two-subordinate-st" class="section-name selfRef">Read the Two Subordinate Statements</a>
+        </h3>
+<p id="appendix-A.2-1">The Trust Anchor's statement requires every Credential Issuer beneath the
+Intermediate Entity to encrypt Credential Responses with one of three key
+management algorithms. For Credential Issuers that offer the
+<code>UniversityDegreeCredential</code> configuration, it also limits the algorithms
+accepted for <code>jwt</code> key proofs. The policy contains no <code>essential</code> inside
+<code>/UniversityDegreeCredential</code>, because such a rule would fail for Credential
+Issuers that do not issue university degrees.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
+<span id="name-example-subordinate-stateme"></span><figure id="figure-11">
+          <div class="lang-json sourcecode" id="appendix-A.2-2.1">
+<pre>{
+  "iss": "https://ta.example.org",
+  "sub": "https://federation.example.org",
+  "metadata_policy_crit": ["object_member"],
+  "metadata_policy": {
+    "openid_credential_issuer": {
+      "credential_response_encryption": {
+        "essential": true,
+        "object_member": {
+          "/encryption_required": {"value": true},
+          "/alg_values_supported": {
+            "subset_of": ["ECDH-ES", "ECDH-ES+A128KW", "ECDH-ES+A256KW"],
+            "essential": true
+          }
+        }
+      },
+      "credential_configurations_supported": {
+        "object_member": {
+          "/UniversityDegreeCredential": {
+            "object_member": {
+              "/proof_types_supported": {
+                "object_member": {
+                  "/jwt/proof_signing_alg_values_supported": {
+                    "subset_of": ["ES256", "ES384"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-11" class="selfRef">Figure 11</a>:
+<a href="#name-example-subordinate-stateme" class="selfRef">Example Subordinate Statement from the Trust Anchor</a>
+          </figcaption></figure>
+<p id="appendix-A.2-3">The Intermediate Entity replaces the Leaf's outdated
+<code>credential_response_encryption</code> value with the one registered when the Leaf
+joined the federation. Its policy narrows the key proof algorithms to <code>ES256</code>
+and supplies default display names for the Credential Configuration.<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
+<span id="name-example-subordinate-statemen"></span><figure id="figure-12">
+          <div class="lang-json sourcecode" id="appendix-A.2-4.1">
+<pre>{
+  "iss": "https://federation.example.org",
+  "sub": "https://university.example.edu",
+  "metadata": {
+    "openid_credential_issuer": {
+      "credential_response_encryption": {
+        "alg_values_supported": ["ECDH-ES", "ECDH-ES+A256KW"],
+        "enc_values_supported": ["A128GCM", "A256GCM"],
+        "encryption_required": false
+      }
+    }
+  },
+  "metadata_policy_crit": ["object_member"],
+  "metadata_policy": {
+    "openid_credential_issuer": {
+      "credential_configurations_supported": {
+        "object_member": {
+          "/UniversityDegreeCredential": {
+            "object_member": {
+              "/proof_types_supported/jwt/proof_signing_alg_values_supported": {
+                "subset_of": ["ES256"]
+              },
+              "/credential_metadata/display": {
+                "default": [
+                  {"name": "University Degree", "locale": "en-US"},
+                  {"name": "Diploma Universitário", "locale": "pt-BR"}
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-12" class="selfRef">Figure 12</a>:
+<a href="#name-example-subordinate-statemen" class="selfRef">Example Subordinate Statement from the Intermediate Entity</a>
+          </figcaption></figure>
+</section>
+</div>
+<div id="chain-merge">
+<section id="appendix-A.3">
+        <h3 id="name-resolve-the-metadata-policy">
+<a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-resolve-the-metadata-policy" class="section-name selfRef">Resolve the Metadata Policy</a>
+        </h3>
+<p id="appendix-A.3-1">The resolver collects <code>object_member</code> as a critical operator from both
+statements. It then validates and processes the Trust Anchor's policy first,
+followed by the Intermediate Entity's policy, as specified in Section 6.1.4.1
+of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="compact type-1" id="appendix-A.3-2">
+<li id="appendix-A.3-2.1">Normalize the Trust Anchor's policy. Its three nested pointers for
+<code>credential_configurations_supported</code> identify the token sequence
+<code>UniversityDegreeCredential</code>, <code>proof_types_supported</code>, <code>jwt</code>,
+<code>proof_signing_alg_values_supported</code>. Its rules for
+<code>credential_response_encryption</code> already use single-token paths.<a href="#appendix-A.3-2.1" class="pilcrow">¶</a>
+</li>
+          <li id="appendix-A.3-2.2">Normalize the Intermediate Entity's policy. Its pointer
+<code>/proof_types_supported/jwt/proof_signing_alg_values_supported</code> inside
+<code>/UniversityDegreeCredential</code> identifies the same token sequence as the
+Trust Anchor's nested entries. Its default display names apply at
+<code>UniversityDegreeCredential</code>, <code>credential_metadata</code>, <code>display</code>.<a href="#appendix-A.3-2.2" class="pilcrow">¶</a>
+</li>
+          <li id="appendix-A.3-2.3">At the shared path, intersect the two <code>subset_of</code> operands. The result is
+<code>["ES256"]</code>. The Trust Anchor's policy for <code>credential_response_encryption</code>
+and the Intermediate Entity's <code>default</code> occur in only one statement and are
+copied unchanged.<a href="#appendix-A.3-2.3" class="pilcrow">¶</a>
+</li>
+        </ol>
+<p id="appendix-A.3-3">The resulting policy is shown below. Within
+<code>credential_configurations_supported</code>, it uses one nested <code>object_member</code> at
+<code>/UniversityDegreeCredential</code>, which is equivalent to the Absolute Paths
+computed above.<a href="#appendix-A.3-3" class="pilcrow">¶</a></p>
+<span id="name-example-resolved-policy-for"></span><figure id="figure-13">
+          <div class="lang-json sourcecode" id="appendix-A.3-4.1">
+<pre>{
+  "metadata_policy": {
+    "openid_credential_issuer": {
+      "credential_response_encryption": {
+        "essential": true,
+        "object_member": {
+          "/encryption_required": {"value": true},
+          "/alg_values_supported": {
+            "subset_of": ["ECDH-ES", "ECDH-ES+A128KW", "ECDH-ES+A256KW"],
+            "essential": true
+          }
+        }
+      },
+      "credential_configurations_supported": {
+        "object_member": {
+          "/UniversityDegreeCredential": {
+            "object_member": {
+              "/proof_types_supported/jwt/proof_signing_alg_values_supported": {
+                "subset_of": ["ES256"]
+              },
+              "/credential_metadata/display": {
+                "default": [
+                  {"name": "University Degree", "locale": "en-US"},
+                  {"name": "Diploma Universitário", "locale": "pt-BR"}
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-13" class="selfRef">Figure 13</a>:
+<a href="#name-example-resolved-policy-for" class="selfRef">Example Resolved Policy for the Credential Issuer</a>
+          </figcaption></figure>
+</section>
+</div>
+<div id="chain-override">
+<section id="appendix-A.4">
+        <h3 id="name-apply-the-immediate-superio">
+<a href="#appendix-A.4" class="section-number selfRef">A.4. </a><a href="#name-apply-the-immediate-superio" class="section-name selfRef">Apply the Immediate Superior's Metadata</a>
+        </h3>
+<p id="appendix-A.4-1">The resolver starts with the Leaf's <code>metadata</code> and applies the <code>metadata</code>
+Claim from the Intermediate Entity's statement about the Leaf. Section 3.1.1
+of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span> gives that Claim whole-parameter precedence. It
+replaces the Leaf's <code>credential_response_encryption</code> value with the object
+supplied in the statement.<a href="#appendix-A.4-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.4-2">At this stage, the Credential Issuer metadata to which the resolved policy
+will be applied is the following.<a href="#appendix-A.4-2" class="pilcrow">¶</a></p>
+<span id="name-example-leaf-entity-metadat"></span><div id="fig-chain-input-metadata">
+<figure id="figure-14">
+          <div class="lang-json sourcecode" id="appendix-A.4-3.1">
+<pre>{
+  "credential_issuer": "https://university.example.edu",
+  "credential_endpoint": "https://university.example.edu/credential",
+  "credential_response_encryption": {
+    "alg_values_supported": ["ECDH-ES", "ECDH-ES+A256KW"],
+    "enc_values_supported": ["A128GCM", "A256GCM"],
+    "encryption_required": false
+  },
+  "credential_configurations_supported": {
+    "UniversityDegreeCredential": {
+      "format": "jwt_vc_json",
+      "scope": "UniversityDegree",
+      "cryptographic_binding_methods_supported": ["did:example"],
+      "credential_signing_alg_values_supported": ["ES256"],
+      "credential_definition": {
+        "type": ["VerifiableCredential", "UniversityDegreeCredential"]
+      },
+      "proof_types_supported": {
+        "jwt": {
+          "proof_signing_alg_values_supported": ["ES256", "ES384", "EdDSA"]
+        }
+      }
+    }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-14" class="selfRef">Figure 14</a>:
+<a href="#name-example-leaf-entity-metadat" class="selfRef">Example Leaf Entity Metadata Before Policy Application</a>
+          </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="chain-result">
+<section id="appendix-A.5">
+        <h3 id="name-apply-the-policy-and-obtain">
+<a href="#appendix-A.5" class="section-number selfRef">A.5. </a><a href="#name-apply-the-policy-and-obtain" class="section-name selfRef">Apply the Policy and Obtain Resolved Metadata</a>
+        </h3>
+<div id="chain-result-evaluate">
+<section id="appendix-A.5.1">
+          <h4 id="name-evaluate-member-policies">
+<a href="#appendix-A.5.1" class="section-number selfRef">A.5.1. </a><a href="#name-evaluate-member-policies" class="section-name selfRef">Evaluate Member Policies</a>
+          </h4>
+<p id="appendix-A.5.1-1">The resolver reads the input metadata in <a href="#fig-chain-input-metadata" class="auto internal xref">Figure 14</a> and
+evaluates the policies at paths with no descendant policy.<a href="#appendix-A.5.1-1" class="pilcrow">¶</a></p>
+<ul class="compact">
+<li class="compact" id="appendix-A.5.1-2.1">In <code>credential_response_encryption</code>, <code>value</code> sets <code>encryption_required</code> to
+<code>true</code>. The <code>alg_values_supported</code> member is already a subset of the
+allowed algorithms, so it is unchanged and its <code>essential</code> check succeeds.<a href="#appendix-A.5.1-2.1" class="pilcrow">¶</a>
+</li>
+            <li class="compact" id="appendix-A.5.1-2.2">In <code>credential_configurations_supported</code>, <code>subset_of</code> reduces the
+<code>proof_signing_alg_values_supported</code> member of the <code>jwt</code> proof type to
+<code>["ES256"]</code>. The <code>display</code> member under <code>credential_metadata</code> is absent, so
+the <code>default</code> supplies the two display names.<a href="#appendix-A.5.1-2.2" class="pilcrow">¶</a>
+</li>
+          </ul>
+<p id="appendix-A.5.1-3">The resolver records these values for assembly.<a href="#appendix-A.5.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="chain-result-assemble">
+<section id="appendix-A.5.2">
+          <h4 id="name-assemble-the-credential-con">
+<a href="#appendix-A.5.2" class="section-number selfRef">A.5.2. </a><a href="#name-assemble-the-credential-con" class="section-name selfRef">Assemble the Credential Configurations</a>
+          </h4>
+<p id="appendix-A.5.2-1">The resolver builds each parameter from its input value and the recorded
+values. In <code>credential_configurations_supported</code>, it creates the
+<code>credential_metadata</code> object to hold <code>display</code> and preserves the members that
+have no policy. The assembled value is shown below.<a href="#appendix-A.5.2-1" class="pilcrow">¶</a></p>
+<span id="name-example-credential_configurat"></span><figure id="figure-15">
+            <div class="lang-json sourcecode" id="appendix-A.5.2-2.1">
+<pre>{
+  "UniversityDegreeCredential": {
+    "format": "jwt_vc_json",
+    "scope": "UniversityDegree",
+    "cryptographic_binding_methods_supported": ["did:example"],
+    "credential_signing_alg_values_supported": ["ES256"],
+    "credential_definition": {
+      "type": ["VerifiableCredential", "UniversityDegreeCredential"]
+    },
+    "proof_types_supported": {
+      "jwt": {"proof_signing_alg_values_supported": ["ES256"]}
+    },
+    "credential_metadata": {
+      "display": [
+        {"name": "University Degree", "locale": "en-US"},
+        {"name": "Diploma Universitário", "locale": "pt-BR"}
+      ]
+    }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-15" class="selfRef">Figure 15</a>:
+<a href="#name-example-credential_configurat" class="selfRef">Example <code>credential_configurations_supported</code> After Assembly</a>
+            </figcaption></figure>
+</section>
+</div>
+<div id="chain-result-check">
+<section id="appendix-A.5.3">
+          <h4 id="name-check-required-members-and-">
+<a href="#appendix-A.5.3" class="section-number selfRef">A.5.3. </a><a href="#name-check-required-members-and-" class="section-name selfRef">Check Required Members and Return the Metadata</a>
+          </h4>
+<p id="appendix-A.5.3-1">The resolved policy has no <code>essential</code> rule at an ancestor path. The
+<code>essential</code> check on <code>credential_response_encryption</code> itself succeeds against
+the assembled value. These checks establish that the assembled values can be
+included in the Leaf's Resolved Metadata.<a href="#appendix-A.5.3-1" class="pilcrow">¶</a></p>
+<span id="name-example-resolved-metadata-o"></span><figure id="figure-16">
+            <div class="lang-json sourcecode" id="appendix-A.5.3-2.1">
+<pre>{
+  "openid_credential_issuer": {
+    "credential_issuer": "https://university.example.edu",
+    "credential_endpoint": "https://university.example.edu/credential",
+    "credential_response_encryption": {
+      "alg_values_supported": ["ECDH-ES", "ECDH-ES+A256KW"],
+      "enc_values_supported": ["A128GCM", "A256GCM"],
+      "encryption_required": true
+    },
+    "credential_configurations_supported": {
+      "UniversityDegreeCredential": {
+        "format": "jwt_vc_json",
+        "scope": "UniversityDegree",
+        "cryptographic_binding_methods_supported": ["did:example"],
+        "credential_signing_alg_values_supported": ["ES256"],
+        "credential_definition": {
+          "type": ["VerifiableCredential", "UniversityDegreeCredential"]
+        },
+        "proof_types_supported": {
+          "jwt": {"proof_signing_alg_values_supported": ["ES256"]}
+        },
+        "credential_metadata": {
+          "display": [
+            {"name": "University Degree", "locale": "en-US"},
+            {"name": "Diploma Universitário", "locale": "pt-BR"}
+          ]
+        }
+      }
+    }
+  }
+}
+</pre>
+</div>
+<figcaption><a href="#figure-16" class="selfRef">Figure 16</a>:
+<a href="#name-example-resolved-metadata-o" class="selfRef">Example Resolved Metadata of the Leaf Entity</a>
+            </figcaption></figure>
+<p id="appendix-A.5.3-3">If the Intermediate Entity's statement omitted
+<code>credential_response_encryption</code> from <code>metadata</code>, the policy would apply to
+the Leaf's own value: <code>subset_of</code> would reduce <code>alg_values_supported</code> to
+<code>["ECDH-ES"]</code>, and <code>value</code> would set <code>encryption_required</code> to <code>true</code>. If the
+Leaf supported only <code>RSA-OAEP-256</code>, <code>subset_of</code> would produce an empty array.
+The <code>essential</code> check accepts an empty array, but Section 12.2.4 of
+<span>[<a href="#OpenID4VCI" class="cite xref">OpenID4VCI</a>]</span> requires <code>alg_values_supported</code> to be a non-empty array, so the
+Resolved Metadata would be invalid and could not be used, as described in
+Section 6.1.4.2 of <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>. Unlike <code>one_of</code>, two <code>subset_of</code>
+operands with no common values do not cause a policy error when merged.<a href="#appendix-A.5.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="open-issues">
+<section id="appendix-B">
+      <h2 id="name-open-issues">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
+      </h2>
+<p id="appendix-B-1">[[ To be removed from the final specification. ]]<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="compact type-1" id="appendix-B-2">
+<li id="appendix-B-2.1">Wildcard member selection. Pointers select members only by exact name, as
+described in <a href="#paths" class="auto internal xref">Section 2.1</a>. Should a future version define an operator, such as
+<code>each_member</code>, that applies a Member Policy to every member of the selected
+object? Such an operator would need rules for paths that select the same
+member both through a wildcard and by name, for example a generic rule from
+a Trust Anchor and a specific rule from an Intermediate Entity. One approach
+is to compute the intersections of overlapping patterns during resolution
+and to apply, to each member, the merged policy of the most specific
+matching pattern.<a href="#appendix-B-2.1" class="pilcrow">¶</a>
+</li>
+        <li id="appendix-B-2.2">Array elements. Pointers cannot traverse arrays, so a policy cannot select
+an element of an array of objects, such as an entry of <code>display</code> selected
+by its <code>locale</code> in <span>[<a href="#OpenID4VCI" class="cite xref">OpenID4VCI</a>]</span>. Is a mechanism to select array elements
+by the value of a member needed?<a href="#appendix-B-2.2" class="pilcrow">¶</a>
+</li>
+      </ol>
+</section>
+</div>
+<div id="Notices">
+<section id="appendix-C">
+      <h2 id="name-notices">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-notices" class="section-name selfRef">Notices</a>
+      </h2>
+<p id="appendix-C-1">Copyright (c) 2026 The OpenID Foundation.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-C-2">The OpenID Foundation (OIDF) grants to any Contributor, developer, implementer,
+or other interested party a non-exclusive, royalty free, worldwide copyright
+license to reproduce, prepare derivative works from, distribute, perform and
+display, this Implementers Draft, Final Specification, or Final Specification
+Incorporating Errata Corrections solely for the purposes of (i) developing
+specifications, and (ii) implementing Implementers Drafts, Final Specifications,
+and Final Specification Incorporating Errata Corrections based on such
+documents, provided that attribution be made to the OIDF as the source of the
+material, but that such attribution does not indicate an endorsement by the
+OIDF.<a href="#appendix-C-2" class="pilcrow">¶</a></p>
+<p id="appendix-C-3">The technology described in this specification was made available from
+contributions from various sources, including members of the OpenID Foundation
+and others. Although the OpenID Foundation has taken steps to help ensure that
+the technology is available for distribution, it takes no position regarding the
+validity or scope of any intellectual property or other rights that might be
+claimed to pertain to the implementation or use of the technology described in
+this specification or the extent to which any license under such rights might or
+might not be available; neither does it represent that it has made any
+independent effort to identify any such rights. The OpenID Foundation and the
+contributors to this specification make no (and hereby expressly disclaim any)
+warranties (express, implied, or otherwise), including implied warranties of
+merchantability, non-infringement, fitness for a particular purpose, or title,
+related to this specification, and the entire risk as to implementing this
+specification is assumed by the implementer. The OpenID Intellectual Property
+Rights policy (found at openid.net) requires contributors to offer a patent
+promise not to assert certain patent claims against other contributors and
+against implementers. OpenID invites any interested party to bring to its
+attention any copyrights, patents, patent applications, or other proprietary
+rights that may cover technology that may be required to practice this
+specification.<a href="#appendix-C-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="history">
+<section id="appendix-D">
+      <h2 id="name-document-history">
+<a href="#appendix-D" class="section-number selfRef">Appendix D. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
+      </h2>
+<p id="appendix-D-1">[[ To be removed from the final specification ]]<a href="#appendix-D-1" class="pilcrow">¶</a></p>
+<p id="appendix-D-2">-00<a href="#appendix-D-2" class="pilcrow">¶</a></p>
+<ul class="compact">
+<li class="compact" id="appendix-D-3.1">Initial draft.<a href="#appendix-D-3.1" class="pilcrow">¶</a>
+</li>
+      </ul>
+</section>
+</div>
+<div id="Acknowledgements">
+<section id="appendix-E">
+      <h2 id="name-acknowledgements">
+<a href="#name-acknowledgements" class="section-name selfRef">Acknowledgements</a>
+      </h2>
+<p id="appendix-E-1">This specification builds on the metadata policy framework of OpenID
+Federation.<a href="#appendix-E-1" class="pilcrow">¶</a></p>
+<p id="appendix-E-2">[[ To be completed. ]]<a href="#appendix-E-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-F">
+      <h2 id="name-authors-addresses">
+<a href="#name-authors-addresses" class="section-name selfRef">Authors' Addresses</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Eduardo Dani Perottoni</span></div>
+<div dir="auto" class="left"><span class="org">Universidade Federal de Santa Catarina (UFSC)</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:edu.perottoni@gmail.com" class="email">edu.perottoni@gmail.com</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Frederico Schardong</span></div>
+<div dir="auto" class="left"><span class="org">Universidade Federal de Santa Catarina (UFSC)</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:frederico.schardong@ufsc.br" class="email">frederico.schardong@ufsc.br</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
