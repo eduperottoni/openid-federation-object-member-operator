@@ -4,7 +4,7 @@ abbrev = "openid-federation-object-metadata-policy"
 ipr = "none"
 workgroup = "OpenID Connect Working Group"
 keyword = ["openid", "federation", "metadata policy", "JSON Pointer"]
-date = 2026-12-24T00:00:00Z
+date = 2026-12-30T00:00:00Z
 
 [seriesInfo]
 name = "Internet-Draft"
